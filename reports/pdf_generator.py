@@ -8,7 +8,7 @@ import tempfile
 from datetime import datetime
 
 class ReportePDF(FPDF):
-    """Clase base del reporte con encabezado y pie de página."""
+    """Clase base del reporte con encabezado y pie de pagina."""
 
     def __init__(self, ticker: str, periodo: str):
         super().__init__()
@@ -20,7 +20,7 @@ class ReportePDF(FPDF):
     def header(self):
         self.set_font("Helvetica", "B", 10)
         self.set_text_color(100, 100, 100)
-        self.cell(0, 8, f"Backtesting Platform  |  {self.ticker} — {self.periodo}", align="L")
+        self.cell(0, 8, f"Backtesting Platform  |  {self.ticker} - {self.periodo}", align="L")
         self.set_font("Helvetica", "", 9)
         self.cell(0, 8, f"Generado: {datetime.now().strftime('%d/%m/%Y %H:%M')}", align="R")
         self.ln(4)
@@ -32,7 +32,7 @@ class ReportePDF(FPDF):
         self.set_y(-12)
         self.set_font("Helvetica", "", 8)
         self.set_text_color(150, 150, 150)
-        self.cell(0, 8, f"Página {self.page_no()} | Juan Sebastián Buelvas Rodelo — Analista de Datos", align="C")
+        self.cell(0, 8, f"Pagina {self.page_no()} | Juan Sebastian Buelvas Rodelo - Analista de Datos", align="C")
 
     def titulo_seccion(self, texto: str, color: tuple = (29, 158, 117)):
         self.set_font("Helvetica", "B", 12)
@@ -70,7 +70,7 @@ class ReportePDF(FPDF):
         self.ln(20)
 
     def texto_narrativo(self, texto: str):
-        """Párrafo de texto justificado."""
+        """Parrafo de texto justificado."""
         self.set_font("Helvetica", "", 10)
         self.set_text_color(50, 50, 50)
         self.multi_cell(0, 5, texto, align="J")
@@ -87,7 +87,7 @@ class ReportePDF(FPDF):
 
 def generar_narrativa(metricas: dict, ticker: str) -> dict:
     """
-    Genera textos narrativos automáticos basados en las métricas.
+    Genera textos narrativos automaticos basados en las metricas.
     Retorna dict con secciones de texto.
     """
     ret    = metricas.get("retorno_total", 0)
@@ -99,17 +99,17 @@ def generar_narrativa(metricas: dict, ticker: str) -> dict:
 
     # Calidad del retorno
     if ret > bh:
-        perf = f"La estrategia superó al benchmark (Buy & Hold) en {round(ret - bh, 2)} puntos porcentuales, generando un retorno de {ret}% frente al {bh}% del mercado."
+        perf = f"La estrategia supero al benchmark (Buy & Hold) en {round(ret - bh, 2)} puntos porcentuales, generando un retorno de {ret}% frente al {bh}% del mercado."
     elif ret > 0:
-        perf = f"La estrategia generó un retorno positivo de {ret}%, aunque no logró superar al benchmark Buy & Hold ({bh}%). Esto sugiere que la gestión activa no añadió valor en este período."
+        perf = f"La estrategia genero un retorno positivo de {ret}%, aunque no logro superar al benchmark Buy & Hold ({bh}%). Esto sugiere que la gestion activa no anadio valor en este periodo."
     else:
-        perf = f"La estrategia registró un retorno negativo de {ret}% en el período analizado, mientras que el benchmark Buy & Hold generó {bh}%. Se recomienda revisar los parámetros de la estrategia."
+        perf = f"La estrategia registro un retorno negativo de {ret}% en el periodo analizado, mientras que el benchmark Buy & Hold genero {bh}%. Se recomienda revisar los parametros de la estrategia."
 
     # Calidad del Sharpe
     if sharpe > 2:
         sharpe_txt = f"El Sharpe Ratio de {sharpe} es excelente (>2), indicando un retorno muy superior al riesgo asumido."
     elif sharpe > 1:
-        sharpe_txt = f"El Sharpe Ratio de {sharpe} es bueno (>1), indicando una relación riesgo-retorno favorable."
+        sharpe_txt = f"El Sharpe Ratio de {sharpe} es bueno (>1), indicando una relacion riesgo-retorno favorable."
     elif sharpe > 0:
         sharpe_txt = f"El Sharpe Ratio de {sharpe} es positivo pero moderado. La estrategia genera retorno ajustado al riesgo, aunque con margen de mejora."
     else:
@@ -117,21 +117,21 @@ def generar_narrativa(metricas: dict, ticker: str) -> dict:
 
     # Drawdown
     if abs(mdd) < 5:
-        dd_txt = f"El drawdown máximo de {mdd}% es muy controlado, indicando una estrategia de bajo riesgo."
+        dd_txt = f"El drawdown maximo de {mdd}% es muy controlado, indicando una estrategia de bajo riesgo."
     elif abs(mdd) < 15:
-        dd_txt = f"El drawdown máximo de {mdd}% es moderado y aceptable para la mayoría de inversores."
+        dd_txt = f"El drawdown maximo de {mdd}% es moderado y aceptable para la mayoria de inversores."
     elif abs(mdd) < 25:
-        dd_txt = f"El drawdown máximo de {mdd}% es significativo. El inversor debe estar preparado para tolerar caídas de esta magnitud sin cerrar la posición."
+        dd_txt = f"El drawdown maximo de {mdd}% es significativo. El inversor debe estar preparado para tolerar caidas de esta magnitud sin cerrar la posicion."
     else:
-        dd_txt = f"El drawdown máximo de {mdd}% es elevado. Se recomienda revisar el dimensionamiento de posiciones y los niveles de stop loss."
+        dd_txt = f"El drawdown maximo de {mdd}% es elevado. Se recomienda revisar el dimensionamiento de posiciones y los niveles de stop loss."
 
-    # Conclusión general
+    # Conclusion general
     if sharpe > 1 and ret > 0 and abs(mdd) < 20:
-        conclusion = f"En términos generales, la estrategia aplicada sobre {ticker} presenta características favorables para su implementación. Se recomienda continuar monitoreando los parámetros y ajustar el tamaño de posición según las condiciones actuales del mercado."
+        conclusion = f"En terminos generales, la estrategia aplicada sobre {ticker} presenta caracteristicas favorables para su implementacion. Se recomienda continuar monitoreando los parametros y ajustar el tamano de posicion segun las condiciones actuales del mercado."
     elif ret > 0:
-        conclusion = f"La estrategia muestra potencial sobre {ticker} pero requiere optimización. Se sugiere ajustar los parámetros de entrada y salida, y considerar filtros de tendencia adicionales para mejorar la relación riesgo-retorno."
+        conclusion = f"La estrategia muestra potencial sobre {ticker} pero requiere optimizacion. Se sugiere ajustar los parametros de entrada y salida, y considerar filtros de tendencia adicionales para mejorar la relacion riesgo-retorno."
     else:
-        conclusion = f"Los resultados sobre {ticker} no son favorables con los parámetros actuales. Se recomienda explorar otras estrategias o activos, y considerar períodos de análisis más extensos antes de implementar en cuenta real."
+        conclusion = f"Los resultados sobre {ticker} no son favorables con los parametros actuales. Se recomienda explorar otras estrategias o activos, y considerar periodos de analisis mas extensos antes de implementar en cuenta real."
 
     return {
         "performance": perf,
@@ -145,7 +145,7 @@ def semaforo_color(valor: float,
                    bueno: float,
                    malo: float,
                    invertido: bool = False) -> tuple:
-    """Retorna color RGB según umbral (verde/amarillo/rojo)."""
+    """Retorna color RGB segun umbral (verde/amarillo/rojo)."""
     if not invertido:
         if valor >= bueno:   return (29, 158, 117)   # verde
         elif valor >= malo:  return (186, 117, 23)   # amarillo
@@ -176,14 +176,14 @@ def generar_reporte(
     pdf.set_font("Helvetica", "B", 24)
     pdf.set_text_color(29, 158, 117)
     pdf.ln(10)
-    pdf.cell(0, 12, "Reporte de Análisis Financiero", ln=True, align="C")
+    pdf.cell(0, 12, "Reporte de Analisis Financiero", ln=True, align="C")
     pdf.set_font("Helvetica", "B", 18)
     pdf.set_text_color(0, 0, 0)
     pdf.cell(0, 10, ticker, ln=True, align="C")
     pdf.set_font("Helvetica", "", 12)
     pdf.set_text_color(100, 100, 100)
-    pdf.cell(0, 7, f"Período analizado: {periodo}  |  {len(df)} registros", ln=True, align="C")
-    pdf.cell(0, 7, f"Rango: {str(df.index[0].date())} → {str(df.index[-1].date())}", ln=True, align="C")
+    pdf.cell(0, 7, f"Periodo analizado: {periodo}  |  {len(df)} registros", ln=True, align="C")
+    pdf.cell(0, 7, f"Rango: {str(df.index[0].date())} al {str(df.index[-1].date())}", ln=True, align="C")
     pdf.ln(8)
 
     # ── RESUMEN EJECUTIVO ─────────────────────────────────────
@@ -193,7 +193,7 @@ def generar_reporte(
     pdf.texto_narrativo(narrativa["drawdown"])
 
     # ── KPIs PRINCIPALES ──────────────────────────────────────
-    pdf.titulo_seccion("2. Métricas de performance")
+    pdf.titulo_seccion("2. Metricas de performance")
     pdf.kpi_row([
         {"label": "Retorno total",  "value": f"{metricas['retorno_total']}%",
          "color": semaforo_color(metricas["retorno_total"], 10, 0)},
@@ -235,7 +235,7 @@ def generar_reporte(
     pdf.titulo_seccion("4. Registro de operaciones")
     if len(trades) > 0:
         cols     = ["entry_date", "exit_date", "direction", "entry_price", "exit_price", "pnl", "exit_reason"]
-        headers  = ["Entrada", "Salida", "Dirección", "P. Entrada", "P. Salida", "PnL ($)", "Razón"]
+        headers  = ["Entrada", "Salida", "Direccion", "P. Entrada", "P. Salida", "PnL ($)", "Razon"]
         col_ws   = [28, 28, 20, 25, 25, 22, 25]
 
         pdf.set_font("Helvetica", "B", 8)
@@ -278,9 +278,9 @@ def generar_reporte(
     pdf.set_font("Helvetica", "I", 9)
     pdf.set_text_color(120, 120, 120)
     pdf.texto_narrativo(
-        "Este reporte es generado automáticamente con fines educativos e informativos. "
-        "Los resultados del backtesting son históricos y no garantizan rendimientos futuros. "
-        "Este documento no constituye asesoramiento financiero. Consulte a un profesional antes de tomar decisiones de inversión."
+        "Este reporte es generado automaticamente con fines educativos e informativos. "
+        "Los resultados del backtesting son historicos y no garantizan rendimientos futuros. "
+        "Este documento no constituye asesoramiento financiero. Consulte a un profesional antes de tomar decisiones de inversion."
     )
 
     return bytes(pdf.output())
